@@ -1,6 +1,6 @@
 # Plan: default list, "new today" marker, and item timing
 
-Status: Phase 1 built on `feature/default-list`. Phases 2 to 4 not built yet. Intent and spec: skipped on request; the open questions below are the spec gaps.
+Status: Phase 1 on `feature/default-list`, phase 2 on `feature/recipe-add-to-list`, phase 3 on `feature/item-new-marker`. Phase 4 not built yet. Intent and spec: skipped on request; the open questions below are the spec gaps.
 
 ## Goal
 

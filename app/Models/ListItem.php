@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Priority;
 use App\Enums\Unit;
 use App\Support\CatalogLine;
+use App\Support\DisplayTime;
 use App\Support\InviteFunnel;
 use Database\Factories\ListItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -26,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $position
  * @property int|null $bought_by
  * @property Carbon|null $bought_at
+ * @property Carbon $created_at
  * @property int|null $catalog_product_id
  * @property string|null $catalog_store_name
  * @property string|null $catalog_store_slug
@@ -71,6 +73,19 @@ class ListItem extends Model
             $this->catalog_store_name,
             $this->catalog_unit,
         );
+    }
+
+    /**
+     * Calendar days since the item was added, counted in the display timezone. Added today is 0.
+     */
+    public function daysOnList(): int
+    {
+        return DisplayTime::daysAgo($this->created_at);
+    }
+
+    public function isNewToday(): bool
+    {
+        return $this->daysOnList() === 0;
     }
 
     public function isBought(): bool
