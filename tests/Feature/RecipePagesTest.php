@@ -185,3 +185,14 @@ test('the publish command can search titles', function () {
         ->expectsOutputToContain('ლობიანი')
         ->assertSuccessful();
 });
+
+test('the account menu links to the recipes only when something is published', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->get(route('lists.index'))->assertDontSee(route('recipes.index'), false);
+
+    publishedRecipe();
+
+    $this->actingAs($user)->get(route('lists.index'))
+        ->assertSee('<a href="'.route('recipes.index').'" class="block px-4 py-2.5 hover:bg-ink-800">კერძები</a>', false);
+});
