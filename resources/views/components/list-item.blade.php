@@ -5,6 +5,10 @@
     $done = $item->isBought();
     $isUrgent = $item->priority === \App\Enums\Priority::Urgent;
     $claimedByMe = $item->claimed_by === $me;
+    // Pro: mark what was added today, and say how long older open items have waited.
+    $tracksAge = ! $done && auth()->user()->isPro();
+    $isNewToday = $tracksAge && $item->group_name === null && $item->isNewToday();
+    $waitingDays = $tracksAge ? $item->daysOnList() : 0;
     $payload = [
         'id' => $item->id,
         'name' => $item->name,
@@ -54,6 +58,9 @@
                 @endif
                 <span @class(['truncate text-[17px] font-medium', 'text-ink-400 line-through decoration-ink-500' => $done])
                       :class="{{ $done ? "{ '!no-underline !text-ink-100': flip }" : "{ 'line-through text-ink-400 decoration-ink-500': flip }" }}">{{ $item->name }}</span>
+                @if ($isNewToday)
+                    <span data-new-today class="shrink-0 rounded-full bg-primary-400/15 px-1.5 py-0.5 text-[11px] font-bold leading-none text-primary-fg" title="დღეს დაემატა">დღეს</span>
+                @endif
                 @if ($payload['saved'])
                     <svg class="size-3.5 shrink-0 text-primary-fg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="შენახულია"><path d="M6.32 2.577a49.255 49.255 0 0 1 11.36 0c1.497.174 2.57 1.46 2.57 2.93V21a.75.75 0 0 1-1.085.67L12 18.089l-7.165 3.583A.75.75 0 0 1 3.75 21V5.507c0-1.47 1.073-2.756 2.57-2.93Z"/></svg>
                 @endif
@@ -65,6 +72,9 @@
                     ])>{{ $item->quantityLabel() }}</span>
                 @endif
             </span>
+            @if ($waitingDays >= 3)
+                <span data-age-hint class="mt-0.5 block text-[12px] text-ink-400">{{ $waitingDays }} დღის წინ დაემატა</span>
+            @endif
             @if ($item->catalog_store_name)
                 <span class="mt-1.5 flex min-w-0 items-center gap-2">
                     @if ($item->catalog_price !== null)
