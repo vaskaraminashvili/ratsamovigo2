@@ -9,6 +9,7 @@ use App\Models\SavedItem;
 use App\Models\User;
 use App\Support\CoverImage;
 use App\Support\ProLimits;
+use App\Support\Referrals;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -307,6 +308,10 @@ class Profile extends Component
             'dishes' => auth()->user()->cachedDishes(),
             'units' => Unit::options(),
             'isPro' => auth()->user()->isPro(),
+            'referralUrl' => Referrals::linkFor(auth()->user()),
+            'referralCount' => Referrals::verifiedCount(auth()->user()),
+            'referralGoal' => Referrals::FOR_PERMANENT_PRO,
+            'proUntil' => auth()->user()->is_pro ? null : auth()->user()->pro_until,
             'themes' => [
                 'system' => 'სისტემის',
                 'night' => 'ღამე',

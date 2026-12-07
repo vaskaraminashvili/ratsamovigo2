@@ -183,6 +183,31 @@
         </label>
     </section>
 
+    {{-- Referrals --}}
+    <section class="mt-10" aria-labelledby="referral-h"
+             x-data="{ copied: false, async copy(url) { try { await navigator.clipboard.writeText(url); this.copied = true; setTimeout(() => (this.copied = false), 2000); } catch (e) { window.prompt('ბმული', url); } } }">
+        <h2 id="referral-h" class="text-lg font-bold">მოიწვიე მეგობრები</h2>
+        <p class="mt-3 rounded-2xl border border-primary-line bg-primary-400/10 p-3.5 text-[14px]"><x-pro-badge /> ყოველ მეგობარზე 1 თვე Pro გერიცხება მას შემდეგ, რაც მეგობარი ელფოსტას დაადასტურებს.</p>
+        <p class="mt-3 text-[14px] text-ink-300">5 დადასტურებული მეგობარი და Pro სამუდამოდ შენია.</p>
+
+        <div class="mt-4 flex items-center gap-2 rounded-2xl border border-ink-700 bg-ink-950 p-2 pl-4">
+            <span class="min-w-0 flex-1 truncate text-[15px] text-ink-200">{{ $referralUrl }}</span>
+            <button type="button" @click="copy(@js($referralUrl))" class="btn-primary h-11 px-4" x-text="copied ? 'დაკოპირდა' : 'კოპირება'"></button>
+        </div>
+
+        <div class="mt-4 flex items-center justify-between text-[14px]">
+            <span class="font-semibold tabular-nums">დადასტურებული: {{ $referralCount }} / {{ $referralGoal }}</span>
+            @if ($isPro)
+                <span class="text-ink-300">{{ $proUntil ? 'Pro აქტიურია '.$proUntil->format('d.m.Y').'-მდე' : 'Pro აქტიურია' }}</span>
+            @endif
+        </div>
+        <div class="mt-2 flex gap-1.5" role="progressbar" aria-valuemin="0" aria-valuemax="{{ $referralGoal }}" aria-valuenow="{{ min($referralCount, $referralGoal) }}" aria-label="დადასტურებული მეგობრები">
+            @foreach (range(1, $referralGoal) as $step)
+                <span @class(['h-1.5 flex-1 rounded-full', 'bg-primary-400' => $step <= $referralCount, 'bg-ink-800' => $step > $referralCount])></span>
+            @endforeach
+        </div>
+    </section>
+
     {{-- Account --}}
     <section class="mt-10" aria-labelledby="account-h">
         <h2 id="account-h" class="text-lg font-bold">ანგარიში</h2>

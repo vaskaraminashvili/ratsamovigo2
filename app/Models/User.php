@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -26,6 +27,10 @@ use Illuminate\Support\Str;
  * @property string $password
  * @property string|null $remember_token
  * @property bool $is_pro
+ * @property string $referral_code
+ * @property int|null $referred_by
+ * @property Carbon|null $referral_rewarded_at
+ * @property Carbon|null $pro_until
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -46,6 +51,10 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected static function booted(): void
     {
+        static::creating(function (User $user) {
+            $user->referral_code ??= Str::lower(Str::random(8));
+        });
+
         static::deleted(fn (User $user) => CoverImage::delete($user->avatar_path));
     }
 
@@ -61,12 +70,30 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'notify_activity' => 'boolean',
             'is_pro' => 'boolean',
+            'referral_rewarded_at' => 'datetime',
+            'pro_until' => 'datetime',
         ];
     }
 
     public function isPro(): bool
     {
-        return $this->is_pro;
+        return $this->is_pro || ($this->pro_until?->isFuture() ?? false);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function referrer(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'referred_by');
+    }
+
+    /**
+     * @return HasMany<User, $this>
+     */
+    public function referrals(): HasMany
+    {
+        return $this->hasMany(self::class, 'referred_by');
     }
 
     /**
