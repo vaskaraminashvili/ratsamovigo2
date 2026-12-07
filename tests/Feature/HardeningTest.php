@@ -28,7 +28,7 @@ test('responses carry security headers', function () {
 });
 
 test('hsts is only sent over https', function () {
-    $this->get(route('login'))->assertHeaderMissing('Strict-Transport-Security');
+    $this->get('http://localhost/login')->assertHeaderMissing('Strict-Transport-Security');
     $this->get('https://localhost/login')->assertHeader('Strict-Transport-Security');
 });
 
