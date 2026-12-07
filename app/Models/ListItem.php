@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\NeededWhen;
 use App\Enums\Priority;
 use App\Enums\Unit;
 use App\Support\CatalogLine;
@@ -27,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $position
  * @property int|null $bought_by
  * @property Carbon|null $bought_at
+ * @property Carbon|null $needed_by
  * @property Carbon $created_at
  * @property int|null $catalog_product_id
  * @property string|null $catalog_store_name
@@ -36,7 +38,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $catalog_url
  */
 #[Fillable([
-    'shopping_list_id', 'added_by', 'claimed_by', 'name', 'group_name', 'quantity', 'unit', 'priority', 'position', 'bought_by', 'bought_at',
+    'shopping_list_id', 'added_by', 'claimed_by', 'name', 'group_name', 'quantity', 'unit', 'priority', 'position', 'bought_by', 'bought_at', 'needed_by',
     'catalog_product_id', 'catalog_store_name', 'catalog_store_slug', 'catalog_price', 'catalog_unit', 'catalog_url',
 ])]
 class ListItem extends Model
@@ -59,6 +61,7 @@ class ListItem extends Model
             'unit' => Unit::class,
             'priority' => Priority::class,
             'bought_at' => 'datetime',
+            'needed_by' => 'datetime',
             'catalog_price' => 'decimal:2',
         ];
     }
@@ -86,6 +89,31 @@ class ListItem extends Model
     public function isNewToday(): bool
     {
         return $this->daysOnList() === 0;
+    }
+
+    /**
+     * Open and past its needed-by time.
+     */
+    public function isOverdue(): bool
+    {
+        return ! $this->isBought() && $this->needed_by !== null && $this->needed_by->isPast();
+    }
+
+    /**
+     * The choice the item's deadline matches: none, today, tomorrow, or null when it matches none
+     * of them (already passed, or further away than tomorrow). Used to pre-select the edit sheet.
+     */
+    public function neededChoice(): ?string
+    {
+        if ($this->needed_by === null) {
+            return 'none';
+        }
+
+        return match (DisplayTime::daysUntil($this->needed_by)) {
+            0 => NeededWhen::Today->value,
+            1 => NeededWhen::Tomorrow->value,
+            default => null,
+        };
     }
 
     public function isBought(): bool

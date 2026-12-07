@@ -22,6 +22,14 @@ class DisplayTime
     }
 
     /**
+     * The last second of a day in the display timezone, as an instant in the app timezone (ready to store).
+     */
+    public static function endOfDay(int $daysFromToday = 0): CarbonImmutable
+    {
+        return self::now()->addDays($daysFromToday)->endOfDay()->setTimezone(config('app.timezone'));
+    }
+
+    /**
      * Whole calendar days between the moment and today, in the display timezone. Today is 0.
      */
     public static function daysAgo(DateTimeInterface $moment): int
@@ -29,5 +37,13 @@ class DisplayTime
         $day = CarbonImmutable::instance($moment)->setTimezone(self::timezone())->startOfDay();
 
         return (int) round($day->diffInDays(self::now()->startOfDay()));
+    }
+
+    /**
+     * Whole calendar days from today to the moment. Today is 0, tomorrow 1, yesterday -1.
+     */
+    public static function daysUntil(DateTimeInterface $moment): int
+    {
+        return -self::daysAgo($moment);
     }
 }

@@ -3,7 +3,7 @@
  * client so the quantity stepper is instant; Livewire is only called on submit.
  */
 window.listPage = function ({ units }) {
-    const blank = () => ({ id: null, name: '', qty: null, unit: 'ცალი', urgent: false, priority: 'normal', saved: false, group: null, catalog: null, meta: '' });
+    const blank = () => ({ id: null, name: '', qty: null, unit: 'ცალი', urgent: false, priority: 'normal', saved: false, group: null, catalog: null, meta: '', needed: 'none' });
 
     return {
         units,
@@ -122,11 +122,11 @@ window.listPage = function ({ units }) {
                 return;
             }
 
-            const { qty, unit, priority, catalog } = this.draft;
+            const { qty, unit, priority, catalog, needed } = this.draft;
             this.draft = blank();
             this.addMenu = false;
 
-            await this.$wire.addItem(name, qty, unit, priority === 'urgent', priority, catalog);
+            await this.$wire.addItem(name, qty, unit, priority === 'urgent', priority, catalog, needed);
         },
 
         matchesDraft(key) {
@@ -197,6 +197,7 @@ window.listPage = function ({ units }) {
                 saved: item.saved,
                 group: item.group,
                 meta: item.meta ?? '',
+                needed: item.needed,
             };
             this.sheet = 'item';
         },
@@ -206,10 +207,10 @@ window.listPage = function ({ units }) {
                 return;
             }
 
-            const { id, name, qty, unit, priority, saved } = this.edit;
+            const { id, name, qty, unit, priority, saved, needed } = this.edit;
             this.sheet = null;
 
-            await this.$wire.saveItem(id, name.trim(), qty, unit, priority, saved);
+            await this.$wire.saveItem(id, name.trim(), qty, unit, priority, saved, needed);
         },
 
         async deleteItem() {

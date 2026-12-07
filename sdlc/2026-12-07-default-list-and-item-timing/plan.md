@@ -1,6 +1,6 @@
 # Plan: default list, "new today" marker, and item timing
 
-Status: Phase 1 on `feature/default-list`, phase 2 on `feature/recipe-add-to-list`, phase 3 on `feature/item-new-marker`. Phase 4 not built yet. Intent and spec: skipped on request; the open questions below are the spec gaps.
+Status: Phase 1 on `feature/default-list`, phase 2 on `feature/recipe-add-to-list`, phase 3 on `feature/item-new-marker`. Phase 4 on `feature/item-timing`. All four phases are built. Intent and spec: skipped on request; the open questions below are the spec gaps.
 
 ## Goal
 
@@ -81,3 +81,11 @@ Status: Phase 1 on `feature/default-list`, phase 2 on `feature/recipe-add-to-lis
 ## Verification (every phase)
 
 `vendor/bin/pint --dirty`, `vendor/bin/phpstan analyse` (0 errors), the new tests, then the full `php artisan test`, and a look in the browser for UI phases. `public/build` is committed, so CSS or JS changes need `npm run build`.
+
+## Where the build differs from this plan
+
+- Phase 4 offers **two** times, "დღეს" and "ხვალ" (plus none), not three. "Tonight" and "today" would both end at midnight, so they are one choice.
+- The deadline is the **end of the chosen day** in Asia/Tbilisi, stored in UTC. An item becomes overdue after midnight.
+- "გადავდე" is the button "ხვალისთვის": it moves an overdue item to the end of tomorrow. To keep an overdue item for today, edit it and pick "დღეს".
+- The time picker is on the add form and the edit sheet, and hidden for dish ingredients.
+- Free users see the picker with a Pro badge; tapping it shows the Pro toast. The overdue group and the "სჭირდება" labels are for Pro viewers only, even when the item was set by a Pro member of a shared list.

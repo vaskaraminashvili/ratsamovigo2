@@ -1,7 +1,7 @@
 @php
     $multiMember = $members->count() > 1;
     $grouped = $shoppingList->group_by_priority && $ownerPro;
-    $leftCount = $openItems->count() + $dishLeft;
+    $leftCount = $openItems->count() + $overdueItems->count() + $dishLeft;
     $boughtCount = $boughtItems->count() + $doneDishGroups->sum(fn ($groupItems) => $groupItems->count());
     $urgentCount = $openItems->where('priority', \App\Enums\Priority::Urgent)->count();
     $icon = fn (string $d) => '<svg class="size-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="'.$d.'"/></svg>';
@@ -142,6 +142,30 @@
             </section>
         @endforeach
 
+        {{-- Items whose time has passed: decide what to do with them --}}
+        @if ($overdueItems->isNotEmpty())
+            <section class="mt-7" data-overdue-section aria-label="ვადა გავიდა">
+                <h2 class="flex items-baseline gap-2">
+                    <span class="text-[17px] font-bold">ვადა გავიდა</span>
+                    <span class="text-[13px] text-ink-400">ეს ისევ გჭირდება?</span>
+                </h2>
+                <div class="mt-2.5 space-y-3">
+                    @foreach ($overdueItems as $item)
+                        <div data-overdue-item wire:key="overdue-{{ $item->id }}">
+                            <ul>
+                                <x-list-item :saved-keys="$savedKeys" :item="$item" :multi-member="$multiMember" />
+                            </ul>
+                            <div class="mt-1.5 grid grid-cols-3 gap-2">
+                                <button type="button" wire:click="toggleBought({{ $item->id }})" class="min-h-11 rounded-2xl border border-ink-700 px-2 text-[14px] font-semibold hover:bg-ink-800">ვიყიდე</button>
+                                <button type="button" wire:click="postponeItem({{ $item->id }})" class="min-h-11 rounded-2xl border border-ink-700 px-2 text-[14px] font-semibold hover:bg-ink-800">ხვალისთვის</button>
+                                <button type="button" wire:click="deleteItem({{ $item->id }})" class="min-h-11 rounded-2xl px-2 text-[14px] font-semibold text-urgent-fg hover:bg-urgent-400/10">წაშლა</button>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         {{-- Open items --}}
         @if ($grouped)
             @foreach ($priorities as $priority)
@@ -281,6 +305,10 @@
                             :class="draft.priority === '{{ $priority->value }}' ? 'border-primary-line bg-primary-400/10' : 'border-ink-700 text-ink-300'">{{ $priority->label() }}</button>
                 @endforeach
             </div>
+
+            <div class="mt-3">
+                <x-needed-picker target="draft" :pro="$isPro" />
+            </div>
         </div>
 
         <div x-show="suggestions.length" x-cloak x-transition.opacity class="glass-pop mb-2 max-h-64 overflow-y-auto rounded-2xl border border-ink-700 bg-ink-850 shadow-[0_20px_40px_-15px_var(--shade)]" role="listbox" aria-label="ფასების შემოთავაზებები">
@@ -335,6 +363,10 @@
                     @endforeach
                 </div>
             </fieldset>
+
+            <div x-show="!edit.group">
+                <x-needed-picker target="edit" :pro="$isPro" />
+            </div>
 
             <label class="flex items-center gap-3 rounded-2xl border border-ink-700 p-3.5">
                 <input type="checkbox" class="size-5 rounded-md border-ink-600 bg-ink-900 accent-primary-400" x-model="edit.saved">

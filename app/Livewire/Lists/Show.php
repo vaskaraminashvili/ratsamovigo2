@@ -3,6 +3,7 @@
 namespace App\Livewire\Lists;
 
 use App\Enums\BoughtBehavior;
+use App\Enums\NeededWhen;
 use App\Enums\Priority;
 use App\Enums\Unit;
 use App\Livewire\Concerns\ThrottlesActions;
@@ -21,6 +22,7 @@ use App\Support\ProductSearch;
 use App\Support\ProLimits;
 use App\Support\RecipeIngredient;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -37,6 +39,9 @@ use Livewire\WithFileUploads;
 #[Lazy]
 class Show extends Component
 {
+    /** What the time picker may send: no time, or the end of today or tomorrow. */
+    private const NEEDED_CHOICES = ['none', 'today', 'tomorrow'];
+
     use ThrottlesActions;
     use ValidatesIngredients;
     use WithFileUploads;
@@ -115,16 +120,17 @@ class Show extends Component
     /**
      * @param  array<string, mixed>|null  $catalog  Product picked from the price suggestions.
      */
-    public function addItem(string $name, ?float $quantity, string $unit, bool $urgent, ?string $priority = null, ?array $catalog = null): void
+    public function addItem(string $name, ?float $quantity, string $unit, bool $urgent, ?string $priority = null, ?array $catalog = null, ?string $neededWhen = null): void
     {
         Gate::authorize('view', $this->shoppingList);
 
         $this->throttle('add-item', 60);
 
         $validated = validator(
-            ['name' => trim($name), 'quantity' => $quantity, 'unit' => $unit, 'priority' => $priority, 'catalog' => $catalog],
+            ['name' => trim($name), 'quantity' => $quantity, 'unit' => $unit, 'priority' => $priority, 'catalog' => $catalog, 'neededWhen' => $neededWhen],
             [
                 'name' => ['required', 'string', 'max:120'],
+                'neededWhen' => ['nullable', Rule::in(self::NEEDED_CHOICES)],
                 'quantity' => ['nullable', 'numeric', 'gt:0', 'max:99999'],
                 'unit' => [Rule::enum(Unit::class)],
                 'priority' => ['nullable', Rule::enum(Priority::class)],
@@ -140,6 +146,7 @@ class Show extends Component
 
         $level = $validated['priority'] !== null ? Priority::from($validated['priority']) : ($urgent ? Priority::Urgent : Priority::Normal);
         $picked = $validated['catalog'] ?? null;
+        $needed = $this->neededFrom($validated['neededWhen'] ?? null);
 
         $this->shoppingList->items()->create([
             'added_by' => auth()->id(),
@@ -147,6 +154,7 @@ class Show extends Component
             'quantity' => $validated['quantity'],
             'unit' => $validated['unit'],
             'priority' => $level,
+            'needed_by' => $needed?->deadline(),
             ...($picked === null ? [] : [
                 'catalog_product_id' => ($picked['product_id'] ?? 0) > 0 ? $picked['product_id'] : null,
                 'catalog_store_name' => $picked['store_name'],
@@ -514,26 +522,69 @@ class Show extends Component
         ]);
     }
 
-    public function saveItem(int $itemId, string $name, ?float $quantity, string $unit, string $priority, ?bool $saved = null): void
+    public function saveItem(int $itemId, string $name, ?float $quantity, string $unit, string $priority, ?bool $saved = null, ?string $neededWhen = null): void
     {
         Gate::authorize('view', $this->shoppingList);
 
         $validated = validator(
-            ['name' => trim($name), 'quantity' => $quantity, 'unit' => $unit, 'priority' => $priority],
+            ['name' => trim($name), 'quantity' => $quantity, 'unit' => $unit, 'priority' => $priority, 'neededWhen' => $neededWhen],
             [
                 'name' => ['required', 'string', 'max:120'],
                 'quantity' => ['nullable', 'numeric', 'gt:0', 'max:99999'],
                 'unit' => [Rule::enum(Unit::class)],
                 'priority' => [Rule::enum(Priority::class)],
+                'neededWhen' => ['nullable', Rule::in(self::NEEDED_CHOICES)],
             ],
         )->validate();
 
         $item = $this->findItem($itemId);
-        $item->update($validated);
+        $attributes = Arr::except($validated, 'neededWhen');
+
+        // null leaves the time as it is, "none" clears it, today/tomorrow sets it (Pro only).
+        if (($validated['neededWhen'] ?? null) !== null && auth()->user()->isPro()) {
+            $attributes['needed_by'] = $this->neededFrom($validated['neededWhen'])?->deadline();
+        } elseif (in_array($validated['neededWhen'] ?? null, ['today', 'tomorrow'], true)) {
+            $this->dispatch('toast', message: ProLimits::LOCKED_MESSAGE);
+        }
+
+        $item->update($attributes);
 
         if ($saved !== null) {
             $this->syncSaved($item->refresh(), $saved);
         }
+    }
+
+    /**
+     * The chosen time, or null for "none". A time is Pro only: for a free user the item is still
+     * added, without it, and they are told why.
+     */
+    protected function neededFrom(?string $choice): ?NeededWhen
+    {
+        $when = $choice === null ? null : NeededWhen::tryFrom($choice);
+
+        if ($when !== null && ! auth()->user()->isPro()) {
+            $this->dispatch('toast', message: ProLimits::LOCKED_MESSAGE);
+
+            return null;
+        }
+
+        return $when;
+    }
+
+    /**
+     * Push an overdue item to the end of tomorrow.
+     */
+    public function postponeItem(int $itemId): void
+    {
+        Gate::authorize('view', $this->shoppingList);
+
+        if (! auth()->user()->isPro()) {
+            $this->dispatch('toast', message: ProLimits::LOCKED_MESSAGE);
+
+            return;
+        }
+
+        $this->findItem($itemId)->update(['needed_by' => NeededWhen::Tomorrow->deadline()]);
     }
 
     protected function syncSaved(ListItem $item, bool $saved): void
@@ -819,6 +870,10 @@ class Show extends Component
         $open = $plain->reject->isBought();
         $bought = $plain->filter->isBought()->values();
 
+        // Pro viewers get items whose time has passed in a group of their own, to decide on.
+        $overdue = auth()->user()->isPro() ? $open->filter->isOverdue()->sortBy('needed_by')->values() : collect();
+        $open = $open->reject(fn (ListItem $item) => $overdue->contains('id', $item->id));
+
         $savedItems = auth()->user()->cachedSavedItems();
         $recipePreps = $ownerPro && $this->shoppingList->dish_check && $allDishGroups->isNotEmpty()
             ? Recipe::query()->whereIn('title', $allDishGroups->keys())->get(['title', 'preparation'])
@@ -845,6 +900,7 @@ class Show extends Component
             'isDefaultList' => DefaultList::isDefault(auth()->user(), $this->shoppingList),
             'savedKeys' => $savedItems->pluck('name_key')->all(),
             'members' => $this->shoppingList->members()->get(),
+            'overdueItems' => $overdue,
             'openItems' => $open->sortBy(fn (ListItem $item) => [$item->priority->sortOrder(), $item->position ?? PHP_INT_MAX])->values(),
             'boughtItems' => $bought,
             'hideBought' => $hide,
