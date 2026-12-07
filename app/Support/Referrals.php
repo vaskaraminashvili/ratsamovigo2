@@ -34,7 +34,7 @@ class Referrals
             $friendRow->forceFill(['referral_rewarded_at' => now()])->save();
 
             $start = $sender->pro_until?->isFuture() ? $sender->pro_until : now();
-            $sender->pro_until = $start->copy()->addDays(self::DAYS_PER_REFERRAL);
+            $sender->forceFill(['pro_until' => $start->copy()->addDays(self::DAYS_PER_REFERRAL)]);
 
             if (self::verifiedCount($sender) >= self::FOR_PERMANENT_PRO) {
                 $sender->is_pro = true;

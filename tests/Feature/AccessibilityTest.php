@@ -18,6 +18,20 @@ function palettes(): array
     foreach ($blocks as $block) {
         preg_match_all('/--([\w-]+):\s*(#[0-9a-f]{6})/i', $block[2], $vars, PREG_SET_ORDER);
         $palettes[$block[1]] = array_column($vars, 2, 1);
+
+        // Translucent surfaces (the glass palette) are judged as they look: laid over the palette's own base colour.
+        preg_match_all('/--([\w-]+):\s*rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/i', $block[2], $translucent, PREG_SET_ORDER);
+
+        foreach ($translucent as [, $name, $red, $green, $blue, $alpha]) {
+            $base = array_map('hexdec', str_split(ltrim($palettes[$block[1]]['ink-950'], '#'), 2));
+            $mixed = array_map(
+                fn (int $over, int $under): int => (int) round($over * (float) $alpha + $under * (1 - (float) $alpha)),
+                [(int) $red, (int) $green, (int) $blue],
+                $base,
+            );
+
+            $palettes[$block[1]][$name] = sprintf('#%02x%02x%02x', ...$mixed);
+        }
     }
 
     return $palettes;
@@ -42,7 +56,7 @@ function contrast(string $a, string $b): float
 }
 
 test('all five palettes are defined', function () {
-    expect(array_keys(palettes()))->toBe(['night', 'matsoni', 'tarkhuna', 'churchkhela']);
+    expect(array_keys(palettes()))->toBe(['night', 'matsoni', 'tarkhuna', 'churchkhela', 'glass']);
 });
 
 test('text and accent colours meet WCAG AA on every surface in every palette', function () {

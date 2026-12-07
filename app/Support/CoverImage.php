@@ -26,7 +26,7 @@ class CoverImage
 
         $width = imagesx($source);
         $height = imagesy($source);
-        $targetWidth = min($width, $maxWidth);
+        $targetWidth = max(1, min($width, $maxWidth));
         $targetHeight = max(1, (int) round($height * ($targetWidth / $width)));
 
         $canvas = imagecreatetruecolor($targetWidth, $targetHeight);

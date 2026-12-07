@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * @property string $url
  * @property string $title
  * @property list<string> $categories
- * @property list<array{name: string|null, ingredients: list<string>}> $parts
+ * @property list<array{name: string|null, ingredients?: list<mixed>}> $parts
  * @property list<string> $preparation
  * @property string|null $slug
  * @property Carbon|null $published_at
