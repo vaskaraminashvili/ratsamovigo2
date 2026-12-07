@@ -364,6 +364,55 @@ window.dishForm = function ({ units, dish = null }) {
 };
 
 /**
+ * Install prompt shown after joining a list. Chrome and Android hand us a deferred install event;
+ * iPhone has none, so there we only show the Add to Home Screen steps.
+ */
+window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    window.rwInstallEvent = event;
+    window.dispatchEvent(new CustomEvent('rw-install-ready'));
+});
+
+window.installPrompt = function () {
+    const key = 'rw-install-dismissed';
+    const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    return {
+        ios,
+        canPrompt: !!window.rwInstallEvent,
+        dismissed: localStorage.getItem(key) === '1',
+
+        init() {
+            window.addEventListener('rw-install-ready', () => (this.canPrompt = true));
+        },
+
+        get visible() {
+            return !standalone && !this.dismissed && (this.ios || this.canPrompt);
+        },
+
+        async install() {
+            const event = window.rwInstallEvent;
+
+            if (!event) {
+                return;
+            }
+
+            event.prompt();
+            await event.userChoice;
+            window.rwInstallEvent = null;
+            this.canPrompt = false;
+            this.dismiss();
+        },
+
+        dismiss() {
+            this.dismissed = true;
+            localStorage.setItem(key, '1');
+        },
+    };
+};
+
+/**
  * PWA: register the service worker and drop cached pages when the user logs out,
  * so a shared device never keeps someone else's lists.
  */

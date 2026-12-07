@@ -1,4 +1,4 @@
-<x-layouts::guest title="მოსაწვევი">
+<x-layouts::guest title="მოსაწვევი" robots="noindex, nofollow">
     <main class="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-8 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <x-app-logo :href="route('home')" />
 
@@ -20,6 +20,23 @@
                 <p><span class="block text-2xl font-bold text-urgent-fg">{{ $urgent }}</span><span class="text-ink-400">სასწრაფო</span></p>
                 <p><span class="block text-2xl font-bold">{{ $members->count() }}</span><span class="text-ink-400">წევრი</span></p>
             </div>
+
+            @if ($preview->isNotEmpty())
+                <ul data-preview class="mt-5 space-y-2.5" aria-label="რა არის სიაში">
+                    @foreach ($preview as $item)
+                        <li data-preview-item class="flex items-center gap-3 text-[17px]">
+                            <span @class(['size-2.5 shrink-0 rounded-full', 'bg-urgent-400' => $item->priority === \App\Enums\Priority::Urgent, 'bg-ink-600' => $item->priority !== \App\Enums\Priority::Urgent]) aria-hidden="true"></span>
+                            <span class="min-w-0 truncate">{{ $item->name }}</span>
+                            @if ($item->priority === \App\Enums\Priority::Urgent)
+                                <span class="shrink-0 text-[13px] font-semibold text-urgent-fg">სასწრაფო</span>
+                            @endif
+                        </li>
+                    @endforeach
+                    @if ($remaining > $preview->count())
+                        <li class="text-[14px] text-ink-400">და კიდევ {{ $remaining - $preview->count() }}</li>
+                    @endif
+                </ul>
+            @endif
         </div>
 
         <div class="space-y-3">
@@ -33,6 +50,7 @@
                     <button type="submit" class="btn-primary w-full">სიას შეერთება</button>
                 </form>
             @else
+                <p class="px-1 pb-1 text-center text-[14px] text-ink-400">ვინც სახლშია, ამატებს. ვინც მაღაზიაშია, ყიდულობს. ტელეფონზე აპივით დაგიყენდება.</p>
                 <a href="{{ route('register') }}" class="btn-primary w-full">ანგარიშის შექმნა და შეერთება</a>
                 <a href="{{ route('login') }}" class="btn-ghost w-full">უკვე მაქვს ანგარიში</a>
             @endif
