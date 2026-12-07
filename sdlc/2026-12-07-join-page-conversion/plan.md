@@ -4,7 +4,7 @@ Status: built on `feature/join-page-conversion`, except step 3 (see below).
 
 ## Where the build differs from this plan
 
-- **Step 3 (list invites count as referrals) is not built yet.** It needs the referral program from PR #1, which is not on `main`. Do it as a small follow-up once #1 is merged.
+- **Step 3 (list invites count as referrals) was built afterwards** on `feature/list-invite-referral`, once the referral program was on `main`. A guest opening an invite page gets the list owner's referral code stored in the session unless a referral code is already there; `Register` already turns that into `referred_by`. The settings page copy says that invites to a list count too.
 - The console command class is `ShowInviteFunnel` (signature still `invites:funnel`), so it does not share a name with `App\Support\InviteFunnel`.
 - Added: visits from link-preview bots (user agents containing `bot`, `crawler`, `spider`, `facebookexternalhit`, `whatsapp/`) are not counted as `opened`. Viber's preview fetcher is not filtered, because matching "viber" would also drop real people opening links inside the Viber app, so `opened` can still be a little high.
 - The first-item event is recorded from a `ListItem` `created` hook, which covers all four places items are created.
