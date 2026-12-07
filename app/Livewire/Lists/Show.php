@@ -15,6 +15,7 @@ use App\Models\ShoppingList;
 use App\Models\User;
 use App\Notifications\GoingToStoreNotification;
 use App\Support\CoverImage;
+use App\Support\DefaultList;
 use App\Support\ListActivity;
 use App\Support\ProductSearch;
 use App\Support\ProLimits;
@@ -762,6 +763,20 @@ class Show extends Component
         $this->shoppingList->members()->detach($member->id);
     }
 
+    public function makeDefaultList(): void
+    {
+        Gate::authorize('view', $this->shoppingList);
+
+        if (! auth()->user()->isPro()) {
+            $this->dispatch('toast', message: ProLimits::LOCKED_MESSAGE);
+
+            return;
+        }
+
+        DefaultList::set(auth()->user(), $this->shoppingList);
+        $this->dispatch('toast', message: 'ეს სია ახლა მთავარია');
+    }
+
     public function leaveList(): void
     {
         Gate::authorize('view', $this->shoppingList);
@@ -827,6 +842,7 @@ class Show extends Component
             'listNames' => $items->reject->isBought()->pluck('name')->all(),
             'ownerPro' => $ownerPro,
             'isPro' => auth()->user()->isPro(),
+            'isDefaultList' => DefaultList::isDefault(auth()->user(), $this->shoppingList),
             'savedKeys' => $savedItems->pluck('name_key')->all(),
             'members' => $this->shoppingList->members()->get(),
             'openItems' => $open->sortBy(fn (ListItem $item) => [$item->priority->sortOrder(), $item->position ?? PHP_INT_MAX])->values(),

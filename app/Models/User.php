@@ -31,6 +31,7 @@ use Illuminate\Support\Str;
  * @property int|null $referred_by
  * @property Carbon|null $referral_rewarded_at
  * @property Carbon|null $pro_until
+ * @property int|null $default_list_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */

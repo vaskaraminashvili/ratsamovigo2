@@ -7,6 +7,7 @@ use App\Enums\Priority;
 use App\Enums\Unit;
 use App\Models\ListItem;
 use App\Models\ShoppingList;
+use App\Support\DefaultList;
 use App\Support\ProLimits;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -101,8 +102,8 @@ class Index extends Component
             ? $user->shoppingLists()->whereKey($listId)->first()
             : ($saved->shopping_list_id !== null ? $user->shoppingLists()->whereKey($saved->shopping_list_id)->first() : null);
 
-        if ($list === null && $listId === null && $saved->shopping_list_id === null && $user->shoppingLists()->count() === 1) {
-            $list = $user->shoppingLists()->first();
+        if ($list === null && $listId === null && $saved->shopping_list_id === null) {
+            $list = DefaultList::for($user);
         }
 
         if ($list === null) {
