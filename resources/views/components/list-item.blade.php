@@ -9,6 +9,13 @@
     $tracksAge = ! $done && auth()->user()->isPro();
     $isNewToday = $tracksAge && $item->group_name === null && $item->isNewToday();
     $waitingDays = $tracksAge ? $item->daysOnList() : 0;
+    $neededDays = $tracksAge && $item->needed_by !== null ? \App\Support\DisplayTime::daysUntil($item->needed_by) : null;
+    $neededLabel = match (true) {
+        $neededDays === 0 && ! $item->isOverdue() => 'სჭირდება დღეს',
+        $neededDays === 1 => 'სჭირდება ხვალ',
+        $item->isOverdue() && $tracksAge => 'ვადა გავიდა',
+        default => null,
+    };
     $payload = [
         'id' => $item->id,
         'name' => $item->name,
@@ -16,6 +23,7 @@
         'unit' => $item->unit->value,
         'priority' => $item->priority->value,
         'group' => $item->group_name,
+        'needed' => $item->neededChoice(),
         'saved' => in_array(\App\Models\SavedItem::keyFor($item->name), $savedKeys, true),
         'meta' => implode(' · ', array_filter([
             $item->added_by === $me ? 'შენ დაამატე' : 'დაამატა '.($item->adder?->name ?? '—'),
@@ -72,7 +80,12 @@
                     ])>{{ $item->quantityLabel() }}</span>
                 @endif
             </span>
-            @if ($waitingDays >= 3)
+            @if ($neededLabel)
+                <span data-needed-by class="mt-0.5 flex items-center gap-1 text-[12px] text-ink-300">
+                    <svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg>
+                    {{ $neededLabel }}
+                </span>
+            @elseif ($waitingDays >= 3)
                 <span data-age-hint class="mt-0.5 block text-[12px] text-ink-400">{{ $waitingDays }} დღის წინ დაემატა</span>
             @endif
             @if ($item->catalog_store_name)
