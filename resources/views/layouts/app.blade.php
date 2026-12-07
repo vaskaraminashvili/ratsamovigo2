@@ -45,6 +45,10 @@
                 {{ session('status') }}</p>
         @endif
 
+        @if (session('joined_list'))
+            <x-install-prompt />
+        @endif
+
         @unless (auth()->user()->hasVerifiedEmail())
             <form method="POST" action="{{ route('verification.send') }}"
                 class="mx-5 mb-3 flex items-center gap-3 rounded-2xl border border-ink-700 bg-ink-900 p-3">

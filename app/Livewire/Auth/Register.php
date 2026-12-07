@@ -58,7 +58,7 @@ class Register extends Component
         Auth::login($user, remember: true);
         session()->regenerate();
 
-        $this->joinPendingInvite($user);
+        $this->joinPendingInvite($user, justRegistered: true);
 
         $this->redirect(route('lists.index'), navigate: true);
     }

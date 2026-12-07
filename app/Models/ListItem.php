@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Priority;
 use App\Enums\Unit;
 use App\Support\CatalogLine;
+use App\Support\InviteFunnel;
 use Database\Factories\ListItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,6 +39,11 @@ use Illuminate\Support\Carbon;
 ])]
 class ListItem extends Model
 {
+    protected static function booted(): void
+    {
+        static::created(fn (ListItem $item) => InviteFunnel::recordFirstItem($item));
+    }
+
     /** @use HasFactory<ListItemFactory> */
     use HasFactory;
 

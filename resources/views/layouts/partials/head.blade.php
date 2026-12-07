@@ -8,6 +8,9 @@
 <title>{{ $title ? $title.' – ' : '' }}{{ config('app.name') }}</title>
 @php($description = 'ერთი საერთო საყიდლების სია მთელი ოჯახისთვის. ვინც სახლშია, ამატებს, ვინც მაღაზიაშია, ყიდულობს. აღარ დარეკო, რომ იკითხო, რა იყიდო.')
 <meta name="description" content="{{ $description }}">
+@isset($robots)
+<meta name="robots" content="{{ $robots }}">
+@endisset
 {{-- Link previews on Facebook, Messenger, Viber and X --}}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ config('app.name') }}">
