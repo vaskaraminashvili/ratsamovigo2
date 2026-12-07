@@ -1,6 +1,6 @@
 # Plan: default list, "new today" marker, and item timing
 
-Status: plan only. Nothing is built. Intent and spec: skipped on request; the open questions below are the spec gaps.
+Status: Phase 1 built on `feature/default-list`. Phases 2 to 4 not built yet. Intent and spec: skipped on request; the open questions below are the spec gaps.
 
 ## Goal
 
@@ -17,6 +17,12 @@ Status: plan only. Nothing is built. Intent and spec: skipped on request; the op
 - Free users can be in one list; more lists need Pro (`ProLimits::canHaveAnotherList`). So for most free users the default is their only list.
 - `list_items` has `created_at` (so "added today" needs no new column) but no time field. `bought_at` marks bought items.
 - `config('app.timezone')` is `UTC`. Georgia is UTC+4, so "today" and "evening" would be wrong by 4 hours without handling it.
+
+## Decisions made (by the product owner, 2026-12-07)
+
+- **All four features are Pro-only** (choosing a default list, adding from the recipe page, the new-today marker, item timing). This replaces open question 1 below. A free user still has one list, so their "default" is simply that list.
+- **Timezone is `Asia/Tbilisi`** (open question 7 is closed).
+- Questions 6 and 8 were not answered; the recommended answers are being built: overdue items stay until someone acts, and the marker comes with the age hint.
 
 ## Decisions and what is still open
 

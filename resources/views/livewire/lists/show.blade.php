@@ -678,6 +678,14 @@
                     </span>
                 </label>
 
+                @if ($isDefaultList)
+                    <p class="rounded-2xl border border-ink-700 p-3.5 text-[14px] text-ink-300">ეს შენი მთავარი სიაა. რასაც სიის არჩევის გარეშე დაამატებ, აქ მოხვდება.</p>
+                @else
+                    <button type="button" wire:click="makeDefaultList" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-ink-700 px-4 text-[15px] font-semibold hover:bg-ink-800">
+                        გახადე მთავარ სიად @unless ($isPro) <x-pro-badge /> @endunless
+                    </button>
+                @endif
+
                 <button type="submit" class="btn-primary w-full" :disabled="!settings.name.trim()">შენახვა</button>
                 <button type="button" wire:click="deleteList" wire:confirm="სია სამუდამოდ წაიშლება ყველასთვის. გაგრძელება?" class="btn-danger w-full">სიის წაშლა</button>
             </form>
