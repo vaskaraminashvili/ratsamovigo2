@@ -262,13 +262,13 @@ class Show extends Component
 
         $this->throttle('search-recipes', 60);
 
-        return Recipe::query()
+        return array_values(Recipe::query()
             ->where('title', 'like', '%'.addcslashes($query, '%_\\').'%')
             ->orderBy('title')
             ->limit(8)
             ->get(['id', 'title'])
             ->map(fn (Recipe $recipe) => ['id' => $recipe->id, 'title' => $recipe->title])
-            ->all();
+            ->all());
     }
 
     /**
@@ -807,7 +807,7 @@ class Show extends Component
         $savedItems = auth()->user()->cachedSavedItems();
         $recipePreps = $ownerPro && $this->shoppingList->dish_check && $allDishGroups->isNotEmpty()
             ? Recipe::query()->whereIn('title', $allDishGroups->keys())->get(['title', 'preparation'])
-                ->mapWithKeys(fn (Recipe $recipe) => [$recipe->title => array_values($recipe->preparation)])
+                ->mapWithKeys(fn (Recipe $recipe) => [$recipe->title => $recipe->preparation])
                 ->filter()
             : collect();
         $polls = $this->shoppingList->polls()->with(['creator', 'options.votes.user'])->latest()->get();

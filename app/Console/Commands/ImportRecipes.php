@@ -13,7 +13,8 @@ class ImportRecipes extends Command
 {
     public function handle(): int
     {
-        $path = $this->argument('path') ?? base_path('recipes.json');
+        $argument = $this->argument('path');
+        $path = is_string($argument) ? $argument : base_path('recipes.json');
 
         if (! is_file($path)) {
             $this->error("File not found: {$path}");
