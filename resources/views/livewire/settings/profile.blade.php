@@ -188,7 +188,7 @@
              x-data="{ copied: false, async copy(url) { try { await navigator.clipboard.writeText(url); this.copied = true; setTimeout(() => (this.copied = false), 2000); } catch (e) { window.prompt('ბმული', url); } } }">
         <h2 id="referral-h" class="text-lg font-bold">მოიწვიე მეგობრები</h2>
         <p class="mt-3 rounded-2xl border border-primary-line bg-primary-400/10 p-3.5 text-[14px]"><x-pro-badge /> ყოველ მეგობარზე 1 თვე Pro გერიცხება მას შემდეგ, რაც მეგობარი ელფოსტას დაადასტურებს.</p>
-        <p class="mt-3 text-[14px] text-ink-300">5 დადასტურებული მეგობარი და Pro სამუდამოდ შენია.</p>
+        <p class="mt-3 text-[14px] text-ink-300">5 დადასტურებული მეგობარი და Pro სამუდამოდ შენია. მეგობრად ითვლება ისიც, ვინც შენი სიის მოსაწვევი ბმულით დარეგისტრირდება.</p>
 
         <div class="mt-4 flex items-center gap-2 rounded-2xl border border-ink-700 bg-ink-950 p-2 pl-4">
             <span class="min-w-0 flex-1 truncate text-[15px] text-ink-200">{{ $referralUrl }}</span>

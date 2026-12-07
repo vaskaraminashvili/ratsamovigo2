@@ -23,8 +23,14 @@ class JoinListController extends Controller
     {
         $list = ShoppingList::query()->where('invite_token', $token)->firstOrFail();
 
+        $list->loadMissing('owner');
+
         if (! $request->user()) {
             $request->session()->put('invite_token', $token);
+
+            if (! $request->session()->has('referral_code')) {
+                $request->session()->put('referral_code', $list->owner->referral_code);
+            }
         }
 
         $items = $list->items()->whereNull('bought_at');
