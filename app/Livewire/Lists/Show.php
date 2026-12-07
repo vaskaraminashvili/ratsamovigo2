@@ -20,6 +20,7 @@ use App\Support\ListActivity;
 use App\Support\ProductSearch;
 use App\Support\ProLimits;
 use App\Support\RecipeIngredient;
+use App\Support\RecipeToList;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
@@ -308,18 +309,7 @@ class Show extends Component
         $this->throttle('add-dish', 20);
 
         $recipe = Recipe::findOrFail($recipeId);
-        $lines = $recipe->ingredientLines();
-        $added = 0;
-
-        foreach (array_unique(array_map('intval', $indexes)) as $index) {
-            if (! isset($lines[$index]) || $lines[$index]['name'] === '') {
-                continue;
-            }
-
-            $line = $lines[$index];
-            $this->createDishItem(mb_substr($recipe->title, 0, 120), $line['name'], $line['quantity'], $line['unit'] ?? Unit::Piece->value);
-            $added++;
-        }
+        $added = RecipeToList::add($recipe, $this->shoppingList, auth()->user(), $indexes);
 
         if ($added > 0) {
             $this->dispatch('toast', message: "„{$recipe->title}“ დაემატა");

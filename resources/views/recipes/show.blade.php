@@ -15,18 +15,25 @@
             @endif
 
             <h2 class="mt-8 text-lg font-bold">ინგრედიენტები</h2>
-            <ul class="mt-3 divide-y divide-ink-800 border-y border-ink-800">
-                @foreach ($recipe->ingredientLabels() as $label)
-                    <li class="py-3 text-[17px]">{{ $label }}</li>
-                @endforeach
-            </ul>
+            @if (auth()->user()?->isPro())
+                <livewire:recipes.add-to-list :recipe-id="$recipe->id" />
+            @else
+                <ul class="mt-3 divide-y divide-ink-800 border-y border-ink-800">
+                    @foreach ($recipe->ingredientLabels() as $label)
+                        <li class="py-3 text-[17px]">{{ $label }}</li>
+                    @endforeach
+                </ul>
+                @auth
+                    <p class="mt-3 text-[14px] text-ink-400">სიაში დამატება Pro ვერსიაშია. <x-pro-badge /></p>
+                @endauth
+            @endif
 
             <p class="mt-4 text-[14px] text-ink-400">წყარო: <a href="{{ $recipe->url }}" target="_blank" rel="nofollow noopener noreferrer" class="underline underline-offset-2 hover:text-ink-200">{{ $recipe->source }}</a></p>
         </article>
 
         <div class="mt-10 space-y-3">
             @auth
-                <a href="{{ route('lists.index') }}" wire:navigate class="btn-primary w-full">ჩემს სიებზე</a>
+                <a href="{{ route('lists.index') }}" wire:navigate class="btn-ghost w-full">ჩემს სიებზე</a>
             @else
                 <p class="px-1 text-center text-[14px] text-ink-400">საყიდლების სიაში ოჯახი ერთად ამატებს და ყიდულობს.</p>
                 <a href="{{ route('register') }}" wire:navigate class="btn-primary w-full">შექმენი უფასო სია</a>
