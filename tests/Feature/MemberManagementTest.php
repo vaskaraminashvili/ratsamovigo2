@@ -151,7 +151,7 @@ test('items render with optimistic state hooks', function () {
     ListItem::factory()->create(['shopping_list_id' => $this->list->id, 'name' => 'Milk']);
 
     $this->actingAs($this->owner);
-    Livewire::test(Show::class, ['shoppingList' => $this->list])->assertSeeHtml('flip = !flip')->assertSeeHtml('claim = true');
+    Livewire::test(Show::class, ['shoppingList' => $this->list])->assertSeeHtml('flip = !flip')->assertSeeHtml('this.mine = ! this.mine');
 });
 
 test('friendly georgian error pages are shown', function () {
