@@ -26,6 +26,13 @@ class Register extends Component
 
     public string $password = '';
 
+    public function mount(): void
+    {
+        if (is_string($code = request()->query('ref')) && $code !== '') {
+            session(['referral_code' => $code]);
+        }
+    }
+
     public function register(): void
     {
         $throttleKey = 'register|'.request()->ip();
@@ -51,7 +58,13 @@ class Register extends Component
             'password.min' => 'გამოიყენე მინიმუმ 8 სიმბოლო.',
         ]);
 
-        $user = User::create($validated);
+        $referrer = ($code = session()->pull('referral_code'))
+            ? User::query()->where('referral_code', $code)->first()
+            : null;
+
+        $user = new User($validated);
+        $user->referred_by = $referrer?->id;
+        $user->save();
 
         event(new Registered($user));
 
