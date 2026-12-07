@@ -1,6 +1,16 @@
 # Plan: Public Georgian dish pages for search
 
-Status: draft, waiting for engineer approval. No code written.
+Status: Phase A built on `feature/recipe-landing-pages`. Phase B (add ingredients on arrival) is not built.
+
+## Where the build differs from this plan
+
+- `slug` is a plain nullable column, not unique. The id is part of the URL (`/recipes/12-khinkali`), so two recipes can share a slug without clashing.
+- No pagination in v1: the index shows up to 200 published recipes. About 20 are planned.
+- Page-level SEO (description, canonical, JSON-LD) is passed to the head partial with `view()->share('seo', ...)`, set by `RecipePageController`. The guest layout's `@include` line is untouched, so this does not collide with the join-page PR, which edits that line to add `robots`. The head partial's `robots` option is not added here; it comes with that PR.
+- `recipes:publish` also has `--search=` to look up recipe ids by title and `--unpublish`.
+- The call to action is sign-up only (guests) or "my lists" (logged in). Adding the recipe's ingredients to a list after sign-up is Phase B.
+- `public/robots.txt` was removed and replaced by a `/robots.txt` route that adds the `Sitemap:` line.
+- `public/build` is committed in this repo, so the rebuilt CSS is part of the change.
 Intent and spec: skipped on request. Decision made: the pages are built from the existing `recipes.json` import.
 
 ## Goal

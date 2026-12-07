@@ -3,6 +3,9 @@
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\JoinListController;
 use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\RecipePageController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
@@ -19,6 +22,14 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 });
+
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/recipes', [RecipePageController::class, 'index'])->name('recipes.index');
+    Route::get('/recipes/{recipe}', [RecipePageController::class, 'show'])->name('recipes.show');
+});
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 Route::view('/privacy', 'legal.privacy')->name('privacy');
 Route::view('/terms', 'legal.terms')->name('terms');
