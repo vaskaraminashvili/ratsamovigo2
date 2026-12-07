@@ -114,17 +114,17 @@ test('non members cannot start a trip', function () {
 });
 
 test('the banner reflects the trip state', function () {
-    Livewire::test(Show::class, ['shoppingList' => $this->list])->assertSee('შეატყობინე სხვებს, სანამ გახვალ.');
+    Livewire::test(Show::class, ['shoppingList' => $this->list])->assertSee('მაღაზიაში მიდიხარ?')->assertSeeHtml('openGoing(');
 
     $this->list->update(['shopping_by' => $this->nino->id, 'shopping_started_at' => now()]);
 
-    Livewire::test(Show::class, ['shoppingList' => $this->list])->assertSee('Nino მაღაზიაშია')->assertDontSee('შეატყობინე სხვებს, სანამ გახვალ.');
+    Livewire::test(Show::class, ['shoppingList' => $this->list])->assertSee('Nino მაღაზიაშია')->assertDontSeeHtml('openGoing(');
 });
 
 test('a solo list has no banner', function () {
     $solo = ShoppingList::factory()->create(['owner_id' => $this->user->id]);
 
-    Livewire::test(Show::class, ['shoppingList' => $solo])->assertDontSee('შეატყობინე სხვებს, სანამ გახვალ.');
+    Livewire::test(Show::class, ['shoppingList' => $solo])->assertDontSeeHtml('openGoing(');
 });
 
 test('the in-app inbox shows and clears notifications', function () {

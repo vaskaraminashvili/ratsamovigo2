@@ -155,7 +155,7 @@ class User extends Authenticatable implements MustVerifyEmail
             ->each(fn (Dish $dish, int $index) => $dish->setRelation('ingredients', DishIngredient::hydrate($rows[$index]['ingredients'])));
     }
 
-    public static function forgetCatalogCache(?int $userId): void
+    public static function forgetCatalogCache(int|string|null $userId): void
     {
         if ($userId === null) {
             return;
