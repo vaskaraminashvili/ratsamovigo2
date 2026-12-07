@@ -31,6 +31,9 @@
                         და შენახული</a>
                     <a href="{{ route('settings.profile') }}#theme-h"
                         class="block px-4 py-2.5 hover:bg-ink-800">თემა</a>
+                    @if (\App\Models\Recipe::published()->exists())
+                        <a href="{{ route('recipes.index') }}" class="block px-4 py-2.5 hover:bg-ink-800">კერძები</a>
+                    @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
