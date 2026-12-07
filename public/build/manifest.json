@@ -1,6 +1,10 @@
 {
   "resources/css/app.css": {
+<<<<<<< HEAD
     "file": "assets/app-CXnOwYD1.css",
+=======
+    "file": "assets/app-BRykZn1N.css",
+>>>>>>> recipe-landing-pages
     "name": "app",
     "names": [
       "app.css"

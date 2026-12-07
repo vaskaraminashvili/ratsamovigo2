@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
 <title>{{ $title ? $title.' – ' : '' }}{{ config('app.name') }}</title>
-@php($description = 'ერთი საერთო საყიდლების სია მთელი ოჯახისთვის. ვინც სახლშია, ამატებს, ვინც მაღაზიაშია, ყიდულობს. აღარ დარეკო, რომ იკითხო, რა იყიდო.')
+@php($description = $seo['description'] ?? 'ერთი საერთო საყიდლების სია მთელი ოჯახისთვის. ვინც სახლშია, ამატებს, ვინც მაღაზიაშია, ყიდულობს. აღარ დარეკო, რომ იკითხო, რა იყიდო.')
 <meta name="description" content="{{ $description }}">
 @isset($robots)
 <meta name="robots" content="{{ $robots }}">
@@ -22,6 +22,12 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+@isset($seo['canonical'])
+<link rel="canonical" href="{{ $seo['canonical'] }}">
+@endisset
+@isset($seo['jsonLd'])
+<script type="application/ld+json">{!! json_encode($seo['jsonLd'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+@endisset
 
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">

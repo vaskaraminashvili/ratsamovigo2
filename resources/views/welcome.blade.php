@@ -183,6 +183,9 @@
         <p class="mt-2 flex gap-4">
             <a href="{{ route('privacy') }}" wire:navigate class="hover:text-ink-300">კონფიდენციალურობა</a>
             <a href="{{ route('terms') }}" wire:navigate class="hover:text-ink-300">პირობები</a>
+            @if (\App\Models\Recipe::published()->exists())
+                <a href="{{ route('recipes.index') }}" wire:navigate class="hover:text-ink-300">კერძები</a>
+            @endif
         </p>
     </footer>
     <x-help-bot />
