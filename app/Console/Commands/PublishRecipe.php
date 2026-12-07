@@ -13,11 +13,14 @@ class PublishRecipe extends Command
 {
     public function handle(): int
     {
-        if ($this->option('search') !== null) {
-            return $this->search((string) $this->option('search'));
+        $search = $this->option('search');
+
+        if (is_string($search)) {
+            return $this->search($search);
         }
 
-        $recipe = $this->argument('id') === null ? null : Recipe::query()->find($this->argument('id'));
+        $id = $this->argument('id');
+        $recipe = is_string($id) || is_int($id) ? Recipe::query()->find($id) : null;
 
         if ($recipe === null) {
             $this->error('Recipe not found. Pass an id, or use --search= to look one up.');
