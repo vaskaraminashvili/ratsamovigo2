@@ -7,7 +7,7 @@ How to read "Dishes": **have** means the recipe is already in the catalog (id an
 
 | # | Occasion | Date | Publish by | Dishes | Status |
 |---|---|---|---|---|---|
-| 1 | Bean day (ბარბარობა): lobiani and lobio | 17 Dec | 8 Dec (now) | have: 729 აჭარული ლობიანი, 728 ლობიო ატრიით, 721 წითელი ლობიო ტომატით, 736 ლობიოს ღვეზელი, 671 ლობიოსა და სიმინდის სალათა | Loaded in `database/data/occasions/barbaroba.json`. Needs: owner confirms the date and name, an original intro and meta description. |
+| 1 | Bean day (ბარბარობა): lobiani and lobio | 17 Dec | 8 Dec (now) | have: ლობიანი (added from kulinaria.ge, the main dish), 729 აჭარული ლობიანი, 728 ლობიო ატრიით, 721 წითელი ლობიო ტომატით, 736 ლობიოს ღვეზელი, 671 ლობიოსა და სიმინდის სალათა | Loaded in `database/data/occasions/barbaroba.json`. Intro and meta description written (six dishes). Needs: owner confirms the date and name. |
 | 2 | New Year, Georgian table | 31 Dec / 1 Jan | 20 Dec | have: 189 სალათი „ოლივიე“, 224 აწეწილი ნიგვზიანი ბადრიჯანი, 710 კომბოსტოს ფხალი, 693 ჭარხლის ფოთლის ფხალი, 7 იმერული ნიგვზის აჯიკა, 184 შემწვარი წიწაკის სალათი ნიგვზითა და ბროწეულით, 441 ინდაურის გულმკერდი შამპინიონებით. write: გოზინაყი, ჩურჩხელა, საცივი (none of them is in the catalog). | Needs: owner picks the final 6 to 8, we write the 3 missing, intro and meta. |
 | 3 | New Year in other countries (England first) | 31 Dec / 1 Jan | 22 Dec | research: which dishes, which countries (owner suggested England). | Needs the owner's list of countries, then research and original recipes. Authored dishes go in as `source = ratsamovigo`. |
 | 4 | Orthodox Christmas | 7 Jan | 10 Dec | research | Candidate, owner to confirm it belongs. |

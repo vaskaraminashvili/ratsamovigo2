@@ -140,3 +140,15 @@ test('the occasions shipped in the repo import cleanly', function () {
 
     expect(Occasion::where('slug', 'barbaroba-lobiani')->exists())->toBeTrue();
 });
+
+test('every dish an occasion file points to exists in the shipped recipe catalog', function () {
+    $catalog = collect(json_decode((string) file_get_contents(base_path('recipes.json')), true))->pluck('url')->all();
+
+    foreach (glob(database_path('data/occasions/*.json')) as $file) {
+        foreach (json_decode((string) file_get_contents($file), true)['recipes'] as $dish) {
+            if (isset($dish['url'])) {
+                expect($catalog)->toContain($dish['url']);
+            }
+        }
+    }
+});
