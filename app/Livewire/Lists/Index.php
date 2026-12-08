@@ -6,6 +6,7 @@ use App\Enums\BoughtBehavior;
 use App\Enums\Priority;
 use App\Enums\Unit;
 use App\Models\ListItem;
+use App\Models\Occasion;
 use App\Models\ShoppingList;
 use App\Support\DefaultList;
 use App\Support\ProLimits;
@@ -141,6 +142,8 @@ class Index extends Component
         return view('livewire.lists.index', [
             'notifications' => $user->unreadNotifications()->latest()->limit(5)->get(),
             'lists' => $lists,
+            'occasions' => Occasion::comingUp(maxDays: 14)->loadCount(['recipes' => fn ($query) => $query->whereNotNull('recipes.published_at')->where('recipes.published_at', '<=', now())])->filter(fn (Occasion $occasion) => $occasion->recipes_count > 0)->take(3),
+            'hasOccasions' => Occasion::query()->published()->exists(),
             'isPro' => $user->isPro(),
             'urgentTotal' => (int) $lists->sum('urgent_count'),
             'pinned' => $user->cachedSavedItems()->take(60),

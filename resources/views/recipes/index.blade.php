@@ -5,6 +5,10 @@
         <h1 class="mt-10 text-[2.1rem] font-extrabold leading-[1.15]">კერძები</h1>
         <p class="mt-3 text-ink-300">ინგრედიენტების სია, რომ არაფერი დაგავიწყდეს მაღაზიაში.</p>
 
+        @if (\App\Models\Occasion::query()->published()->exists())
+            <a href="{{ route('recipes.occasions.index') }}" wire:navigate class="btn-ghost mt-6 w-full">დღესასწაულის კერძები</a>
+        @endif
+
         @if ($recipes->isEmpty())
             <p class="mt-8 rounded-2xl border border-dashed border-ink-700 p-6 text-center text-ink-300">კერძები ჯერ არ არის.</p>
         @else

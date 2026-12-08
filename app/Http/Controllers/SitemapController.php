@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Occasion;
 use App\Models\Recipe;
 use Illuminate\Http\Response;
 
@@ -13,6 +14,16 @@ class SitemapController extends Controller
             ['loc' => route('home'), 'lastmod' => null],
             ['loc' => route('recipes.index'), 'lastmod' => null],
         ];
+
+        $occasions = Occasion::query()->published()->orderBy('id')->get(['id', 'slug', 'updated_at']);
+
+        if ($occasions->isNotEmpty()) {
+            $urls[] = ['loc' => route('recipes.occasions.index'), 'lastmod' => null];
+        }
+
+        foreach ($occasions as $occasion) {
+            $urls[] = ['loc' => route('recipes.occasions.show', $occasion), 'lastmod' => $occasion->updated_at?->toAtomString()];
+        }
 
         foreach (Recipe::query()->published()->orderBy('id')->get(['id', 'slug', 'updated_at']) as $recipe) {
             $urls[] = ['loc' => $recipe->publicUrl(), 'lastmod' => $recipe->updated_at?->toAtomString()];
