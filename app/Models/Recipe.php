@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
@@ -64,6 +65,14 @@ class Recipe extends Model
     public function scopePublished(Builder $query): void
     {
         $query->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    /**
+     * @return BelongsToMany<Occasion, $this>
+     */
+    public function occasions(): BelongsToMany
+    {
+        return $this->belongsToMany(Occasion::class)->withPivot(['position', 'note']);
     }
 
     public static function slugFor(string $title): string

@@ -105,3 +105,12 @@ Process per occasion: pick from the catalog by searching titles, write the missi
 2. Then Plan B Phase 1 (small, independent, immediately useful for you and your wife).
 3. Plan A Phases 1 and 2 for New Year.
 4. Plan B Phases 2 and 3, Plan A Phase 3, and the Plan A Phase 4 spike.
+
+
+## Progress
+
+- Phase 0: `occasions-calendar.md` drafted, waiting for the owner's confirmations.
+- Phase 1 built on `feature/occasion-dishes-data` (11 tests, pint and phpstan clean). Where it differs from the plan:
+  - Catalog dishes are referenced in the JSON by their source `url` (ids differ between environments); authored dishes use a `key` and are stored with `url = ratsamovigo:<key>`.
+  - `occasions:publish` also refuses an occasion without an intro, so a page can never go live without original text.
+  - Kind is an enum (`App\Enums\OccasionKind`); `Occasion::comingUp()` and `isComingUp()` implement the "upcoming" window, using `DisplayTime` so the day changes at midnight in Tbilisi.

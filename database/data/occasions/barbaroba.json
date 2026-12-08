@@ -1,0 +1,17 @@
+{
+  "slug": "barbaroba-lobiani",
+  "name": "ბარბაროба: ლობიანი და ლობიო",
+  "kind": "fixed_date",
+  "month": 12,
+  "day": 17,
+  "show_days_before": 10,
+  "intro": null,
+  "meta_description": null,
+  "recipes": [
+    {"url": "https://kulinaria.ge/receptebi/%E1%83%90%E1%83%AD%E1%83%90%E1%83%A0%E1%83%A3%E1%83%9A%E1%83%98-%E1%83%9A%E1%83%9D%E1%83%91%E1%83%98%E1%83%90%E1%83%9C%E1%83%98_318/"},
+    {"url": "https://kulinaria.ge/receptebi/%E1%83%9A%E1%83%9D%E1%83%91%E1%83%98%E1%83%9D-%E1%83%90%E1%83%A2%E1%83%A0%E1%83%98%E1%83%98%E1%83%97_320/"},
+    {"url": "https://kulinaria.ge/receptebi/%E1%83%AC%E1%83%98%E1%83%97%E1%83%94%E1%83%9A%E1%83%98-%E1%83%9A%E1%83%9D%E1%83%91%E1%83%98%E1%83%9D-%E1%83%A2%E1%83%9D%E1%83%9B%E1%83%90%E1%83%A2%E1%83%98%E1%83%97_379/"},
+    {"url": "https://kulinaria.ge/receptebi/%E1%83%9A%E1%83%9D%E1%83%91%E1%83%98%E1%83%9D%E1%83%A1-%E1%83%A6%E1%83%95%E1%83%94%E1%83%96%E1%83%94%E1%83%9A%E1%83%98_161/"},
+    {"url": "https://kulinaria.ge/receptebi/%E1%83%9A%E1%83%9D%E1%83%91%E1%83%98%E1%83%9D%E1%83%A1%E1%83%90-%E1%83%93%E1%83%90-%E1%83%A1%E1%83%98%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%98%E1%83%A1-%E1%83%A1%E1%83%90%E1%83%9A%E1%83%90%E1%83%97%E1%83%90_244/"}
+  ]
+}

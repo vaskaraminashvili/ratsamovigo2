@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\OccasionKind;
+use App\Support\DisplayTime;
+use Carbon\CarbonImmutable;
+use Database\Factories\OccasionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+/**
+ * A day (or a holiday) with dishes that belong to it. Georgia when the country is empty.
+ *
+ * @property int $id
+ * @property string $slug
+ * @property string $name
+ * @property string|null $country
+ * @property OccasionKind $kind
+ * @property int|null $month
+ * @property int|null $day
+ * @property Carbon|null $starts_on
+ * @property int $show_days_before
+ * @property string|null $intro
+ * @property string|null $meta_description
+ * @property Carbon|null $published_at
+ */
+#[Fillable(['slug', 'name', 'country', 'kind', 'month', 'day', 'starts_on', 'show_days_before', 'intro', 'meta_description'])]
+class Occasion extends Model
+{
+    /** @use HasFactory<OccasionFactory> */
+    use HasFactory;
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function casts(): array
+    {
+        return [
+            'kind' => OccasionKind::class,
+            'starts_on' => 'date',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Occasions with a public page. Nothing is visible until someone sets a publish date.
+     *
+     * @param  Builder<Occasion>  $query
+     */
+    public function scopePublished(Builder $query): void
+    {
+        $query->whereNotNull('published_at')->where('published_at', '<=', now());
+    }
+
+    /**
+     * @return BelongsToMany<Recipe, $this>
+     */
+    public function recipes(): BelongsToMany
+    {
+        return $this->belongsToMany(Recipe::class)->withPivot(['position', 'note'])->orderByPivot('position');
+    }
+
+    /**
+     * The next day this occasion falls on, today included, in the display timezone. Empty when a movable
+     * occasion has no date for this year yet or its date has passed.
+     */
+    public function nextOccurrence(?CarbonImmutable $from = null): ?CarbonImmutable
+    {
+        $today = ($from ?? DisplayTime::now())->startOfDay();
+
+        if ($this->kind === OccasionKind::Movable) {
+            $date = $this->starts_on === null ? null : CarbonImmutable::parse($this->starts_on->toDateString(), $today->timezone)->startOfDay();
+
+            return $date !== null && $date->greaterThanOrEqualTo($today) ? $date : null;
+        }
+
+        if ($this->month === null || $this->day === null) {
+            return null;
+        }
+
+        foreach ([$today->year, $today->year + 1] as $year) {
+            if (! checkdate($this->month, $this->day, $year)) {
+                continue;
+            }
+
+            $date = CarbonImmutable::create($year, $this->month, $this->day, 0, 0, 0, $today->timezone);
+
+            if ($date->greaterThanOrEqualTo($today)) {
+                return $date;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the occasion is close enough to suggest its dishes: from show_days_before days ahead until the day itself.
+     */
+    public function isComingUp(?CarbonImmutable $from = null): bool
+    {
+        $today = ($from ?? DisplayTime::now())->startOfDay();
+        $next = $this->nextOccurrence($today);
+
+        return $next !== null && $today->diffInDays($next) <= $this->show_days_before;
+    }
+
+    /**
+     * Published occasions inside their suggestion window, the nearest first.
+     *
+     * @return Collection<int, Occasion>
+     */
+    public static function comingUp(?CarbonImmutable $from = null): Collection
+    {
+        $today = ($from ?? DisplayTime::now())->startOfDay();
+
+        return self::query()->published()->get()
+            ->filter(fn (Occasion $occasion) => $occasion->isComingUp($today))
+            ->sortBy(fn (Occasion $occasion) => $occasion->nextOccurrence($today)?->getTimestamp())
+            ->values();
+    }
+}
