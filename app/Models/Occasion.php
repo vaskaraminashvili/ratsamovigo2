@@ -36,6 +36,10 @@ class Occasion extends Model
     /** @use HasFactory<OccasionFactory> */
     use HasFactory;
 
+    private const MONTHS = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი'];
+
+    private const COUNTRIES = ['GE' => 'საქართველო', 'GB' => 'ინგლისი'];
+
     /**
      * @return array<string, mixed>
      */
@@ -64,6 +68,33 @@ class Occasion extends Model
     public function recipes(): BelongsToMany
     {
         return $this->belongsToMany(Recipe::class)->withPivot(['position', 'note'])->orderByPivot('position');
+    }
+
+    /**
+     * The country the dishes belong to, in Georgian. Georgia when none is set.
+     */
+    public function countryName(): string
+    {
+        return self::COUNTRIES[$this->country ?? 'GE'] ?? (string) $this->country;
+    }
+
+    /**
+     * The day and month for display, such as 17 and დეკემბერი. Empty when the occasion has no date at all.
+     *
+     * @return array{day: int, month: string}|null
+     */
+    public function dateParts(): ?array
+    {
+        $date = $this->nextOccurrence()
+            ?? ($this->kind === OccasionKind::Movable ? $this->starts_on : null);
+
+        if ($date !== null) {
+            return ['day' => (int) $date->format('j'), 'month' => self::MONTHS[(int) $date->format('n') - 1]];
+        }
+
+        return $this->month !== null && $this->day !== null
+            ? ['day' => $this->day, 'month' => self::MONTHS[$this->month - 1]]
+            : null;
     }
 
     /**

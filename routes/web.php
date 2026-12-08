@@ -3,6 +3,7 @@
 use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\JoinListController;
 use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\OccasionPageController;
 use App\Http\Controllers\RecipePageController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
@@ -24,6 +25,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/occasions', [OccasionPageController::class, 'index'])->name('recipes.occasions.index');
+    Route::get('/occasions/{occasion:slug}', [OccasionPageController::class, 'show'])->name('recipes.occasions.show');
     Route::get('/recipes', [RecipePageController::class, 'index'])->name('recipes.index');
     Route::get('/recipes/{recipe}', [RecipePageController::class, 'show'])->name('recipes.show');
 });

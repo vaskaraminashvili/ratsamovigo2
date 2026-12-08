@@ -120,13 +120,16 @@ test('publishing needs dishes and an intro, and can be undone', function () {
 
     $this->artisan('occasions:publish', ['slug' => $occasion->slug])->assertFailed();
 
-    $occasion->recipes()->attach(Recipe::factory()->create());
+    $dish = Recipe::factory()->create(['title' => 'ლობიანი', 'published_at' => null]);
+    $occasion->recipes()->attach($dish);
     $this->artisan('occasions:publish', ['slug' => $occasion->slug])->assertFailed();
     expect($occasion->fresh()->published_at)->toBeNull();
 
     $occasion->update(['intro' => 'ტექსტი']);
     $this->artisan('occasions:publish', ['slug' => $occasion->slug])->assertSuccessful();
-    expect($occasion->fresh()->published_at)->not->toBeNull();
+    expect($occasion->fresh()->published_at)->not->toBeNull()
+        ->and($dish->fresh()->published_at)->not->toBeNull()
+        ->and($dish->fresh()->slug)->not->toBeEmpty();
 
     $this->artisan('occasions:publish', ['slug' => $occasion->slug, '--unpublish' => true])->assertSuccessful();
     expect($occasion->fresh()->published_at)->toBeNull();

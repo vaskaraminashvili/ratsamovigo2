@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Occasion;
+use App\Models\Recipe;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -47,7 +48,12 @@ class PublishOccasion extends Command
         }
 
         $occasion->forceFill(['published_at' => $occasion->published_at ?? now()])->save();
-        $this->info("Published “{$occasion->name}” with {$occasion->recipes_count} dishes.");
+
+        foreach ($occasion->recipes()->whereNull('recipes.published_at')->get() as $recipe) {
+            $recipe->forceFill(['slug' => $recipe->slug ?: Recipe::slugFor($recipe->title), 'published_at' => now()])->save();
+        }
+
+        $this->info("Published “{$occasion->name}” with {$occasion->recipes_count} dishes. Dishes that were offline are now published too.");
 
         return self::SUCCESS;
     }

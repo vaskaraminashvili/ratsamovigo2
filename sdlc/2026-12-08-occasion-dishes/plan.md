@@ -114,3 +114,9 @@ Process per occasion: pick from the catalog by searching titles, write the missi
   - Catalog dishes are referenced in the JSON by their source `url` (ids differ between environments); authored dishes use a `key` and are stored with `url = ratsamovigo:<key>`.
   - `occasions:publish` also refuses an occasion without an intro, so a page can never go live without original text.
   - Kind is an enum (`App\Enums\OccasionKind`); `Occasion::comingUp()` and `isComingUp()` implement the "upcoming" window, using `DisplayTime` so the day changes at midnight in Tbilisi.
+- Phase 2 built on `feature/occasion-dishes-pages` (public pages, 12 new tests). Where it differs from the plan:
+  - URLs are `/occasions` and `/occasions/{slug}` (route names `recipes.occasions.*`); the slug is the key, so there is no 301 step.
+  - `occasions:publish` now also publishes the occasion's dishes that are still offline (with a slug), so a live occasion never links to a 404.
+  - The occasion page lists only published dishes; with none it says the dishes are coming. The recipes index links to the occasions only once one is published. Sitemap lists the index and each published occasion.
+  - Country names come from a small map in `Occasion` (Georgia, England); add a line there when a new country is used.
+  - Checked in a real viewport at 360 px in the night and matsoni palettes. Critique fixes: month label contrast and a smaller date on the show page. `public/build` rebuilt.
