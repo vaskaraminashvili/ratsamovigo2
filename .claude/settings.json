@@ -1,5 +1,6 @@
 {
   "enabledPlugins": {
-    "founder-skill@founder-skill": true
+    "founder-skill@founder-skill": true,
+    "facebook-skills@facebook-skills": true
   }
 }
