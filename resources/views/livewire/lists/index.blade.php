@@ -21,6 +21,32 @@
             </section>
         @endif
 
+        @if ($occasions->isNotEmpty())
+            <section class="mt-6 space-y-2" aria-labelledby="occasions-h">
+                <h2 id="occasions-h" class="sr-only">მოახლოებული დღესასწაული</h2>
+                @foreach ($occasions as $occasion)
+                    @php
+                        $date = $occasion->dateParts();
+                        $away = $occasion->daysAway();
+                    @endphp
+                    <a href="{{ route('recipes.occasions.show', $occasion) }}" wire:navigate wire:key="occasion-{{ $occasion->id }}"
+                       class="flex min-h-16 items-center gap-4 rounded-2xl border border-primary-line/50 bg-primary-400/10 p-3.5">
+                        @if ($date)
+                            <span class="w-[4.25rem] shrink-0 text-center leading-none">
+                                <span class="block text-[1.75rem] font-extrabold">{{ $date['day'] }}</span>
+                                <span class="mt-1 block text-[13px] text-ink-300">{{ $date['month'] }}</span>
+                            </span>
+                        @endif
+                        <span class="min-w-0 flex-1">
+                            <span class="line-clamp-2 text-[17px] font-semibold leading-snug">{{ $occasion->name }}</span>
+                            <span class="block text-[14px] text-ink-300">{{ $away === 0 ? 'დღეს' : ($away === 1 ? 'ხვალ' : $away.' დღეში') }} · {{ $occasion->recipes_count }} კერძი</span>
+                        </span>
+                        <svg class="size-5 shrink-0 text-ink-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>
+                    </a>
+                @endforeach
+            </section>
+        @endif
+
         @if ($pinned->isNotEmpty())
             <section class="mt-8" aria-labelledby="pinned-h">
                 <h2 id="pinned-h" class="flex items-center gap-2 whitespace-nowrap text-[17px] font-bold">
@@ -102,6 +128,10 @@
                 </div>
             @endif
         </section>
+
+        @if ($hasOccasions)
+            <a href="{{ route('recipes.occasions.index') }}" wire:navigate class="btn-ghost mb-6 mt-8 w-full">მოახლოებული დღესასწაულები</a>
+        @endif
     </main>
 
     <div class="pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md bg-gradient-to-t from-ink-950 via-ink-950/90 to-transparent px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10">

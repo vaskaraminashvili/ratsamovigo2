@@ -120,3 +120,6 @@ Process per occasion: pick from the catalog by searching titles, write the missi
   - The occasion page lists only published dishes; with none it says the dishes are coming. The recipes index links to the occasions only once one is published. Sitemap lists the index and each published occasion.
   - Country names come from a small map in `Occasion` (Georgia, England); add a line there when a new country is used.
   - Checked in a real viewport at 360 px in the night and matsoni palettes. Critique fixes: month label contrast and a smaller date on the show page. `public/build` rebuilt.
+- Lists-page card built on `feature/occasion-dishes-lists-card` (first slice of phase 3, requested by the owner): on `/lists`, published occasions inside two weeks show in front under the greeting (nearest first, at most 3, only with published dishes), and a ghost button at the end of the page links to all occasions once any is published.
+  - `Occasion::comingUp()` and `isComingUp()` take a `maxDays` cap; the occasion's own `show_days_before` still applies if shorter. `daysAway()` was added.
+  - Not built yet from phase 3: dismissing the card, and the one-tap "add ingredients to a list".

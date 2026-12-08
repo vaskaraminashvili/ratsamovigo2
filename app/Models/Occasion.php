@@ -8,11 +8,11 @@ use Carbon\CarbonImmutable;
 use Database\Factories\OccasionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 
 /**
  * A day (or a holiday) with dishes that belong to it. Georgia when the country is empty.
@@ -131,14 +131,25 @@ class Occasion extends Model
     }
 
     /**
-     * Whether the occasion is close enough to suggest its dishes: from show_days_before days ahead until the day itself.
+     * Whole days from today to the next occurrence. Today is 0. Empty when there is no upcoming day.
      */
-    public function isComingUp(?CarbonImmutable $from = null): bool
+    public function daysAway(?CarbonImmutable $from = null): ?int
     {
         $today = ($from ?? DisplayTime::now())->startOfDay();
         $next = $this->nextOccurrence($today);
 
-        return $next !== null && $today->diffInDays($next) <= $this->show_days_before;
+        return $next === null ? null : (int) $today->diffInDays($next);
+    }
+
+    /**
+     * Whether the occasion is close enough to suggest its dishes: from show_days_before days ahead until the day itself.
+     * maxDays caps that window, for places that only want what is near.
+     */
+    public function isComingUp(?CarbonImmutable $from = null, ?int $maxDays = null): bool
+    {
+        $away = $this->daysAway($from);
+
+        return $away !== null && $away <= min($this->show_days_before, $maxDays ?? $this->show_days_before);
     }
 
     /**
@@ -146,12 +157,12 @@ class Occasion extends Model
      *
      * @return Collection<int, Occasion>
      */
-    public static function comingUp(?CarbonImmutable $from = null): Collection
+    public static function comingUp(?CarbonImmutable $from = null, ?int $maxDays = null): Collection
     {
         $today = ($from ?? DisplayTime::now())->startOfDay();
 
         return self::query()->published()->get()
-            ->filter(fn (Occasion $occasion) => $occasion->isComingUp($today))
+            ->filter(fn (Occasion $occasion) => $occasion->isComingUp($today, $maxDays))
             ->sortBy(fn (Occasion $occasion) => $occasion->nextOccurrence($today)?->getTimestamp())
             ->values();
     }
